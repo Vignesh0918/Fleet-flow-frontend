@@ -652,12 +652,13 @@ export default function VoiceAssistantPanel() {
             </div>
           </div>
 
-          {/* Secondary Area: Single-scroll Conversation & Spacious Live Data Cards */}
-          <div className="flex-1 space-y-2.5 overflow-y-auto px-4 py-3">
-            {liveResults && liveResults.items.length > 0 && (
-              <div className="space-y-2 rounded-xl border border-cyan-400/25 bg-slate-900/60 p-3">
-                <p className="text-xs font-semibold text-cyan-200">
-                  {liveResults.title} ({liveResults.items.length})
+          {/* Main Area: Spacious Live Data Cards (never crowded out by chat bubbles) */}
+          <div className="flex-1 overflow-y-auto px-4 py-3">
+            {liveResults && liveResults.items.length > 0 ? (
+              <div className="space-y-2.5 rounded-xl border border-cyan-400/20 bg-slate-900/50 p-3.5">
+                <p className="text-xs font-semibold tracking-wide text-cyan-200">
+                  {liveResults.title}{' '}
+                  <span className="font-normal text-slate-400">({liveResults.items.length})</span>
                 </p>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {liveResults.items.map((item, idx) =>
@@ -665,26 +666,60 @@ export default function VoiceAssistantPanel() {
                   )}
                 </div>
               </div>
-            )}
+            ) : null}
 
-            {transcript.map((entry) => (
-              <div
-                key={entry.id}
-                className={`flex flex-col ${entry.role === 'user' ? 'items-end' : 'items-start'}`}
-              >
+            {/* When no cards are displayed, show clean transcript list directly in main space */}
+            {!(liveResults && liveResults.items.length > 0) && transcript.length > 0 && (
+              <div className="space-y-2">
+                {transcript.slice(-6).map((entry) => (
+                  <div
+                    key={entry.id}
+                    className={`rounded-lg border-l-2 bg-white/[0.04] px-3 py-2 backdrop-blur-sm ${
+                      entry.role === 'user'
+                        ? 'border-cyan-400/70'
+                        : 'border-violet-400/70'
+                    }`}
+                  >
+                    <p
+                      className={`mb-0.5 text-[10px] font-semibold uppercase tracking-wider ${
+                        entry.role === 'user' ? 'text-cyan-300' : 'text-violet-300'
+                      }`}
+                    >
+                      {entry.role === 'user' ? 'You' : 'Assistant'}
+                    </p>
+                    <p className="text-xs leading-relaxed text-slate-100">{entry.text}</p>
+                  </div>
+                ))}
+                <div ref={endRef} />
+              </div>
+            )}
+          </div>
+
+          {/* Sleek Minimal Live Caption Bar when cards are visible */}
+          {liveResults && liveResults.items.length > 0 && transcript.length > 0 && (
+            <div className="max-h-28 shrink-0 space-y-1.5 overflow-y-auto border-t border-white/10 bg-slate-950/40 px-4 py-2.5">
+              {transcript.slice(-2).map((entry) => (
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2 text-xs leading-relaxed ${
+                  key={entry.id}
+                  className={`flex items-start gap-2 rounded-md border-l-2 bg-white/[0.03] px-2.5 py-1.5 ${
                     entry.role === 'user'
-                      ? 'rounded-br-sm bg-indigo-600 text-white'
-                      : 'rounded-bl-sm border border-white/10 bg-white/10 text-slate-100'
+                      ? 'border-cyan-400/70'
+                      : 'border-violet-400/70'
                   }`}
                 >
-                  {entry.text}
+                  <span
+                    className={`mt-0.5 shrink-0 text-[9px] font-bold uppercase tracking-wider ${
+                      entry.role === 'user' ? 'text-cyan-300' : 'text-violet-300'
+                    }`}
+                  >
+                    {entry.role === 'user' ? 'You' : 'AI'}
+                  </span>
+                  <p className="text-[11px] leading-snug text-slate-200">{entry.text}</p>
                 </div>
-              </div>
-            ))}
-            <div ref={endRef} />
-          </div>
+              ))}
+              <div ref={endRef} />
+            </div>
+          )}
 
           {/* Single Control Only: Mute / Unmute */}
           <div className="flex shrink-0 items-center justify-center border-t border-white/10 py-4">
