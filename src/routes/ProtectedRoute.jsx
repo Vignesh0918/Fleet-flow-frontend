@@ -34,7 +34,7 @@ export default function ProtectedRoute({ children }) {
             Unable to load your workspace
           </h1>
           <p className="mt-1.5 text-sm text-slate-600">
-            {error || 'Something went wrong while verifying your session. Please try again.'}
+            Something went wrong while verifying your session. Please try again.
           </p>
           {firebaseUser.email ? (
             <p className="mt-3 rounded-md bg-slate-50 px-3 py-2 text-xs text-slate-500">
